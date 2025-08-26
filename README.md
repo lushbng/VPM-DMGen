@@ -1,3 +1,7 @@
+---
+layout: default
+---
+<link rel="stylesheet" href="style.css">
 # GRPose: Learning Graph Relations for Human Image Generation with Pose Priors
 
 ## Authors  
