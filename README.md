@@ -63,10 +63,10 @@ data/
 
 ## Model Zoo
 
-| Model | Backbone  | AP (Human-Art) | AP (LAION-Human†) |Checkpoint  |
-|---|---|---|---|---|
-| VPM-DMGen (Human-Art) | SD 1.5 | 53.47 | — | [download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |
-| VPM-DMGen (LAION-Human†) | SD 1.5 | — | 60.34  |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_laionhuman.safetensors) |
+| Model | Backbone  | AP (Human-Art) | AP (LAION-Human†) |Checkpoint  |Codebook Checkpoint|
+|---|---|---|---|---|---|
+| VPM-DMGen (Human-Art) | SD 1.5 | 53.47 | — | [download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |
+| VPM-DMGen (LAION-Human†) | SD 1.5 | — | 60.34  |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_laionhuman.safetensors) |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |
 
 
 ## Evaluation
@@ -123,6 +123,3 @@ CUDA_VISIBLE_DEVICES=0,1  python eval_quality.py
 
 本仓库的代码基于 [Stable Diffusion](https://github.com/CompVis/stable-diffusion)、[Stable-Pose](https://github.com/ai-med/StablePose)、[OpenCLIP](https://github.com/mlfoundations/open_clip) 与 [mmpose](https://github.com/open-mmlab/mmpose) 构建，感谢原作者的开源工作。
 
-## License
-
-本项目采用 Apache-2.0 协议发布，仅供学术研究使用。
