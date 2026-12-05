@@ -63,10 +63,10 @@ data/
 
 ## Model Zoo
 
-| Model | Backbone  | AP (Human-Art) | AP (LAION-Human†) |Checkpoint  |Codebook Checkpoint|
-|---|---|---|---|---|---|
-| VPM-DMGen (Human-Art) | SD 1.5 | 53.47 | — | [download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |
-| VPM-DMGen (LAION-Human†) | SD 1.5 | — | 60.34  |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_laionhuman.safetensors) |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |
+| Model | Backbone  | AP (Human-Art) | AP (LAION-Human†) |Checkpoint  |Codebook Checkpoint step1| |Codebook Checkpoint step2|
+|---|---|---|---|---|---|---|
+| VPM-DMGen (Human-Art) | SD 1.5 | 53.47 | — | [download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |
+| VPM-DMGen (LAION-Human†) | SD 1.5 | — | 60.34  |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_laionhuman.safetensors) |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |
 
 
 ## Evaluation
