@@ -66,7 +66,7 @@ data/
 | Model | Backbone  | AP (Human-Art) | AP (LAION-Human†) |Checkpoint  |Codebook Checkpoint step1| Codebook Checkpoint step2|
 |---|---|---|---|---|---|---|
 | VPM-DMGen (Human-Art) | SD 1.5 | 53.47 | — | [download](https://huggingface.co/NingL7/VPM-DMGen/blob/main/human-art_checkpoint.pth)  |[download](https://huggingface.co/NingL7/VPM-DMGen/blob/main/HumanArt-codebook-step1.pt)  |[download](https://huggingface.co/NingL7/VPM-DMGen/blob/main/HumanArt-codebook-step2.pt)  |
-| VPM-DMGen (LAION-Human†) | SD 1.5 | — | 60.34  |[download](https://huggingface.co/NingL7/VPM-DMGen/blob/main/laion_checkpoint.ckpt) |[download](https://github.com/<user>/<repo>/releases/download/v1.0/vpm_dmgen_humanart.safetensors)  |[download](https://huggingface.co/NingL7/VPM-DMGen/blob/main/laion_codebook_step2.pt)  |
+| VPM-DMGen (LAION-Human†) | SD 1.5 | — | 60.34  |[download](https://huggingface.co/NingL7/VPM-DMGen/blob/main/laion_checkpoint.ckpt) |[download](https://huggingface.co/NingL7/VPM-DMGen/blob/main/laion_codebook_step1.pt)  |[download](https://huggingface.co/NingL7/VPM-DMGen/blob/main/laion_codebook_step2.pt)  |
 
 
 ## Evaluation
