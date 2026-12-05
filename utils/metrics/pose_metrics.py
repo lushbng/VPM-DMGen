@@ -100,7 +100,7 @@ class PoseMetrics():
         rand_num = random.randint(0, 999999)
         tmp_res_dir = os.path.join('tmp', self.run_name + '_' + current_time + str(rand_num)) 
         if not os.path.exists(tmp_res_dir):
-            os.mkdir(tmp_res_dir)
+            os.makedirs(tmp_res_dir)
         gt_file_path=os.path.join(tmp_res_dir,"gt_keypoints.json")
         with open(gt_file_path,"w") as f:
             json.dump(gt_pose_results,f)
