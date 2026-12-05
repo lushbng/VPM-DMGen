@@ -27,7 +27,7 @@ except ImportError:
 
 
 class CsvDataset(Dataset):
-    def __init__(self, input_filename, transforms, img_key, caption_key, sep="\t", tokenizer=None,parse_file=True):
+    def __init__(self, input_filename, transforms, img_key, caption_key, sep="\t", tokenizer=None,parse_file=None):
         logging.debug(f'Loading csv data from {input_filename}.')
         df = pd.read_csv(input_filename, sep=sep)
 
@@ -42,6 +42,7 @@ class CsvDataset(Dataset):
         self.tokenizer1 = CLIPTokenizer.from_pretrained("../openai/clip-vit-large-patch14")
         self.parse_file=parse_file
         if parse_file != None:  # 检查是否提供了解析文件
+            print("using parse label")
             if input_filename=='label/train_data.csv':
                 file='data/HumanArt/train_parse_data.json'
             else:
@@ -62,9 +63,10 @@ class CsvDataset(Dataset):
         text_features_tokens=self.tokenizer1([str(self.captions[idx])], truncation=True, max_length=77, return_length=True,
                                             return_overflowing_tokens=False, padding="max_length", return_tensors="pt")
         if self.parse_file!=None:
+            print("using parse label")
             tt=str(self.captions[idx])
-            full_path = str(self.images[idx])
-            key = os.path.relpath(full_path, 'data/HumanArt')
+            full_path=str(self.images[idx])
+            key = full_path.replace('data/HumanArt/', '', 1)
             caption_info = self.prompt_to_parse.get(key, None)
             if caption_info is None:
                 print("没有对应的解析标签",str(self.images[idx]))

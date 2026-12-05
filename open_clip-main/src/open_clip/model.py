@@ -2,6 +2,10 @@
 
 Adapted from https://github.com/openai/CLIP. Originally MIT License, Copyright (c) 2021 OpenAI.
 """
+""" CLIP Model
+
+Adapted from https://github.com/openai/CLIP. Originally MIT License, Copyright (c) 2021 OpenAI.
+"""
 import copy
 import logging
 import math
@@ -15,7 +19,11 @@ from torch import nn
 from torch.utils.checkpoint import checkpoint
 from functools import partial
 
-
+from .hf_model import HFTextEncoder
+from .modified_resnet import ModifiedResNet
+from .timm_model import TimmModel
+from .transformer1 import LayerNormFp32, LayerNorm, QuickGELU, Attention, VisionTransformer, TextTransformer,\
+    text_global_pool
 from .utils import to_2tuple
 import torch
 import torch.nn as nn
@@ -139,7 +147,7 @@ class SemanticCodebookVQVAE_V4(nn.Module):
         self.down_radio=1#2
         self.final_img_tokens=256#64
         #stage1
-        if train==False:
+        if train:
             self.image_proj=DownsampleBlock(C=image_dim,D=token_dim,scale=self.down_radio,use_residual=False)
         # self.image_proj=nn.MaxPool2d(kernel_size=self.down_radio, stride=self.down_radio) 
         # self.image_proj  = nn.Sequential(
@@ -639,7 +647,7 @@ class CLIP(nn.Module):
         #stage1
         # self.CB=SemanticCodebookVQVAE_V4(train=True,stage='stage1',use_ema=False)
         #stage2
-        self.CB=SemanticCodebookVQVAE_V4(train=True,stage='stage2',pretrained_path='res/humanart/train12/step1/epoch_best.pt',use_ema=False)
+        self.CB=SemanticCodebookVQVAE_V4(train=True,stage='stage2',pretrained_path='logs/2025_11_18-16_40_36-model_ViT-B-32-lr_0.001-b_512-j_8-p_amp/epoch_best.pt',use_ema=False)
         #stage3
         # self.CB=SemanticCodebookVQVAE_V4(train=False,use_soft_label=True)
 
@@ -670,9 +678,9 @@ class CLIP(nn.Module):
     def encode_text_my(self,encode_tex):
          return self.transformer1(input_ids=encode_tex.squeeze(1), output_hidden_states=False).last_hidden_state
 
-    def encode_image(self, image, normalize: bool = False):
-        features = self.visual(image)
-        return F.normalize(features, dim=-1) if normalize else features
+    # def encode_image(self, image, normalize: bool = False):
+    #     features = self.visual(image)
+    #     return F.normalize(features, dim=-1) if normalize else features
 
     def encode_text(self, text, normalize: bool = False):
         cast_dtype = self.transformer.get_cast_dtype()
@@ -691,14 +699,14 @@ class CLIP(nn.Module):
 
         return F.normalize(x, dim=-1) if normalize else x
 
-    def get_logits(self, image, text):
-        image_features = self.encode_image(image, normalize=True)
-        text_features = self.encode_text(text, normalize=True)
-        image_logits = self.logit_scale.exp() * image_features @ text_features.T
-        if self.logit_bias is not None:
-            image_logits += self.logit_bias
-        text_logits = image_logits.T
-        return image_logits, text_logits
+    # def get_logits(self, image, text):
+    #     image_features = self.encode_image(image, normalize=True)
+    #     text_features = self.encode_text(text, normalize=True)
+    #     image_logits = self.logit_scale.exp() * image_features @ text_features.T
+    #     if self.logit_bias is not None:
+    #         image_logits += self.logit_bias
+    #     text_logits = image_logits.T
+    #     return image_logits, text_logits
 
     def forward_intermediates(
             self,
@@ -811,16 +819,10 @@ class CLIP(nn.Module):
             encode_tex=None,
         
     ):
-        s_image_features = self.encode_image(image, normalize=True) if image is not None else None
-        s_text_features = self.encode_text(text, normalize=True) if text is not None else None#128,512
+        # s_image_features = self.encode_image(image, normalize=True) if image is not None else None
+        # s_text_features = self.encode_text(text, normalize=True) if text is not None else None#128,512
         with torch.no_grad():
             image_features= self.encode_image_my(image).detach()
-            # text_features_tokens1=self.tokenizer1(['shadow_play, a red dress with a red scarf and a red belt'], truncation=True, max_length=77, return_length=True,
-            #                                 return_overflowing_tokens=False, padding="max_length", return_tensors="pt")
-            # text_features_tokens1 = text_features_tokens1["input_ids"].to(image.device)
-            # text_features1 = self.transformer1(input_ids=text_features_tokens1, output_hidden_states=False)
-            # text_features1=text_features1.last_hidden_state.detach()
-            # text_features_tokens = encode_tex["input_ids"].squeeze(1)
             text_features = self.encode_text_my(encode_tex).detach()
 
         if self.CB is not None and image_features is not None:
@@ -835,8 +837,8 @@ class CLIP(nn.Module):
 
         if self.output_dict:
             out_dict = {
-                "image_features": s_image_features,
-                "text_features": s_text_features,
+                "image_features": image_features,
+                "text_features": text_features,
                 "logit_scale": self.logit_scale.exp()
             }
             if self.logit_bias is not None:
@@ -847,14 +849,14 @@ class CLIP(nn.Module):
                 return  out_dict,out_all
 
 
-        if self.logit_bias is not None and self.CB is None:
-            return s_image_features, s_text_features, self.logit_scale.exp(), self.logit_bias
-        elif self.logit_bias is not None and self.CB is not None:
-            return s_image_features, s_text_features, self.logit_scale.exp(), self.logit_bias,out_all
-        elif self.CB is None:
-            return s_image_features, s_text_features, self.logit_scale.exp()
-        elif self.CB is not None:
-            return s_image_features, s_text_features, self.logit_scale.exp(),out_all
+        # if self.logit_bias is not None and self.CB is None:
+        #     return image_features, text_features, self.logit_scale.exp(), self.logit_bias
+        # elif self.logit_bias is not None and self.CB is not None:
+        #     return s_image_features, s_text_features, self.logit_scale.exp(), self.logit_bias,out_all
+        # elif self.CB is None:
+        #     return s_image_features, s_text_features, self.logit_scale.exp()
+        # elif self.CB is not None:
+        #     return s_image_features, s_text_features, self.logit_scale.exp(),out_all
 
 
 class CustomTextCLIP(nn.Module):
@@ -918,14 +920,14 @@ class CustomTextCLIP(nn.Module):
         features = self.text(text)
         return F.normalize(features, dim=-1) if normalize else features
 
-    def get_logits(self, image, text):
-        image_features = self.encode_image(image, normalize=True)
-        text_features = self.encode_text(text, normalize=True)
-        image_logits = self.logit_scale.exp() * image_features @ text_features.T
-        if self.logit_bias is not None:
-            image_logits += self.logit_bias
-        text_logits = image_logits.T
-        return image_logits, text_logits
+    # def get_logits(self, image, text):
+    #     image_features = self.encode_image(image, normalize=True)
+    #     text_features = self.encode_text(text, normalize=True)
+    #     image_logits = self.logit_scale.exp() * image_features @ text_features.T
+    #     if self.logit_bias is not None:
+    #         image_logits += self.logit_bias
+    #     text_logits = image_logits.T
+    #     return image_logits, text_logits
 
     def forward_intermediates(
             self,

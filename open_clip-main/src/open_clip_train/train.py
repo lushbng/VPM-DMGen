@@ -107,8 +107,9 @@ def train_one_epoch(model, data, loss, epoch, optimizer, scaler, scheduler, dist
                     with torch.no_grad():
                         dist_model_out,out_all = dist_model(images, texts,txts=txt,encode_tex=encode_tex)
                     model_out.update({f'dist_{k}': v for k, v in dist_model_out.items()})
-                losses = loss(**model_out, output_dict=True)
-                del losses['contrastive_loss']
+                # losses = loss(**model_out, output_dict=True)
+                # del losses['contrastive_loss']
+                losses={}
                 for key, value in out_all.items():
                     if "loss" in key:
                         losses[key]=value
@@ -297,11 +298,11 @@ def evaluate(model, data, epoch, args, tb_writer=None, tokenizer=None):
                     logit_scale = model_out["logit_scale"]
                     # features are accumulated in CPU tensors, otherwise GPU memory exhausted quickly
                     # however, system RAM is easily exceeded and compute time becomes problematic
-                    all_image_features.append(image_features.cpu())
-                    all_text_features.append(text_features.cpu())
-                    logit_scale = logit_scale.mean()
-                    logits_per_image = logit_scale * image_features @ text_features.t()
-                    logits_per_text = logits_per_image.t()
+                    # all_image_features.append(image_features.cpu())
+                    # all_text_features.append(text_features.cpu())
+                    # logit_scale = logit_scale.mean()
+                    # logits_per_image = logit_scale * image_features @ text_features.t()
+                    # logits_per_text = logits_per_image.t()
 
                     batch_size = images.shape[0]
                     labels = torch.arange(batch_size, device=device).long()
@@ -310,7 +311,7 @@ def evaluate(model, data, epoch, args, tb_writer=None, tokenizer=None):
                         cls_acc=out_all['cls_acc']
                     if 'used_tokens' in out_all:
                         used_tokens=out_all['used_tokens']
-                    gen_loss = maybe_compute_generative_loss(model_out)
+                    # gen_loss = maybe_compute_generative_loss(model_out)
 
                 cumulative_loss += total_loss * batch_size
                 if 'cls_acc' in out_all:
@@ -325,16 +326,16 @@ def evaluate(model, data, epoch, args, tb_writer=None, tokenizer=None):
                         f"cls_acc: {cumulative_cls_acc/num_samples:.6f}\t"
                         f"used_tokens: {cumulative_used_tokens/num_samples:.6f}\t")
 
-                    if gen_loss is not None:
-                        cumulative_gen_loss += gen_loss * batch_size
-                        logging.info(
-                            f"Generative Loss: {cumulative_gen_loss / num_samples:.6f}\t")
+                    # if gen_loss is not None:
+                    #     cumulative_gen_loss += gen_loss * batch_size
+                    #     logging.info(
+                    #         f"Generative Loss: {cumulative_gen_loss / num_samples:.6f}\t")
 
-            val_metrics = get_clip_metrics(
-                image_features=torch.cat(all_image_features),
-                text_features=torch.cat(all_text_features),
-                logit_scale=logit_scale.cpu(),
-            )
+            # val_metrics = get_clip_metrics(
+            #     image_features=torch.cat(all_image_features),
+            #     text_features=torch.cat(all_text_features),
+            #     logit_scale=logit_scale.cpu(),
+            # )
             loss = cumulative_loss / num_samples
             acc=cumulative_cls_acc/num_samples
             tokens=cumulative_used_tokens/num_samples
@@ -345,9 +346,9 @@ def evaluate(model, data, epoch, args, tb_writer=None, tokenizer=None):
             metrics.update(
                 { "val_loss": loss.item(),"used_tokens":safe_get_value(tokens),"val_cls_acc": safe_get_value(acc),"epoch": epoch, "num_samples": num_samples}
             )
-            if gen_loss is not None:
-                gen_loss = cumulative_gen_loss / num_samples
-                metrics.update({"val_generative_loss": gen_loss.item()})
+            # if gen_loss is not None:
+            #     gen_loss = cumulative_gen_loss / num_samples
+            #     metrics.update({"val_generative_loss": gen_loss.item()})
 
     if not metrics:
         return metrics
